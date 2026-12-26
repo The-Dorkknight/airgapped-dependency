@@ -1,0 +1,30 @@
+# repo-check (safe to regenerate): compiles the code and checks the web page is up to date; tests are a report.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile the Python files
+        run: git ls-files '*.py' | xargs -n1 python -m py_compile
+      - name: Check the page's scripts
+        run: node --check docs/airgap.js && node --check docs/data.js && test -f docs/index.html && test -f docs/.nojekyll
+      - name: docs/data.js matches airgap.py
+        run: python tools/build_web.py --check
+      - name: Tests (a report, does not fail the build)
+        continue-on-error: true
+        run: python -m unittest discover -s tests -v

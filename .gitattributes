@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.command text eol=lf
+*.bat text eol=crlf
+docs/*.js text eol=lf
+*.webp binary
+*.png binary
+*.pdf binary

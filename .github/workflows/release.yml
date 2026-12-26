@@ -1,0 +1,30 @@
+# Makes the pre-release for the version in airgap.py, once, when it reaches main (or when started by hand).
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack and publish
+        run: |
+          V=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' airgap.py)
+          N=airgapped-dependency
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V is already released"; exit 0; fi
+          mkdir out
+          git archive --format=zip --prefix="$N/" -o "out/$N-v$V.zip" HEAD
+          cp docs/Airgapped-Dependency-manual.pdf "out/$N-v$V-manual.pdf"
+          cp docs/Airgapped-Dependency-promo-shorts.pdf "out/$N-v$V-promo-shorts.pdf"
+          cp docs/Airgapped-Dependency-promo-screen.pdf "out/$N-v$V-promo-screen.pdf"
+          (cd out && sha256sum -- * > SHA256SUMS.txt)
+          awk -v v="$V" '/^## /{on=index($0,"## " v " ")==1} on' CHANGELOG.md > notes.md
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --prerelease --title "Airgapped Dependency $V" --notes-file notes.md

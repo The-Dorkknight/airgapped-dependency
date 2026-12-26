@@ -1,0 +1,1 @@
+# Nothing to install: airgap.py uses only Python's standard library (3.8+) and the pip that comes with it.

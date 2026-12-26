@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#12514d"/></marker></defs>
+  <rect width="900" height="260" rx="14" fill="#fffdf8"/>
+  <rect x="25" y="40" width="250" height="150" rx="14" fill="#d9efed" stroke="#12514d" stroke-width="2"/>
+  <text x="150" y="72" text-anchor="middle" font-size="17" font-weight="700" fill="#12514d">Computer with internet</text>
+  <text x="150" y="100" text-anchor="middle" font-size="13" fill="#1d2530">1. Scan the project</text>
+  <text x="150" y="122" text-anchor="middle" font-size="13" fill="#1d2530">2. Tick packages, pick Windows</text>
+  <text x="150" y="144" text-anchor="middle" font-size="13" fill="#1d2530">3. Download + build</text>
+  <text x="150" y="172" text-anchor="middle" font-size="11" fill="#5d6a78">wheels · Python installer · pip · checksums</text>
+  <line x1="278" y1="115" x2="370" y2="115" stroke="#12514d" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="372" y="65" width="156" height="100" rx="12" fill="#fdf3dc" stroke="#a5600f" stroke-width="2"/>
+  <g fill="none" stroke="#a5600f" stroke-width="2.5"><rect x="438" y="84" width="24" height="24" rx="4" fill="#fffdf8"/><rect x="443" y="74" width="14" height="10" fill="#fffdf8"/><path d="M450 89v12m-4-4l4 4 4-4"/></g>
+  <text x="450" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#a5600f">USB stick</text>
+  <text x="450" y="148" text-anchor="middle" font-size="11" fill="#5d6a78">one folder / zip</text>
+  <line x1="530" y1="115" x2="622" y2="115" stroke="#12514d" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="625" y="40" width="250" height="150" rx="14" fill="#dff3e4" stroke="#1d8a4a" stroke-width="2"/>
+  <text x="750" y="72" text-anchor="middle" font-size="17" font-weight="700" fill="#1d8a4a">Offline PC</text>
+  <text x="750" y="100" text-anchor="middle" font-size="13" fill="#1d2530">Double-click Install.bat</text>
+  <text x="750" y="122" text-anchor="middle" font-size="13" fill="#1d2530">checks every file (sha256)</text>
+  <text x="750" y="144" text-anchor="middle" font-size="13" fill="#1d2530">Python for this user, no admin</text>
+  <text x="750" y="172" text-anchor="middle" font-size="11" fill="#5d6a78">pip --no-index: never goes online</text>
+  <text x="450" y="230" text-anchor="middle" font-size="13" fill="#5d6a78">The offline PC never gets a network connection. Nothing in the bundle downloads anything.</text>
+</svg>

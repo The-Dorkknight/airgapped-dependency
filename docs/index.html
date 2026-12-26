@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airgapped Dependency</title>
+<!-- Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
+     Licensed under the PolyForm Noncommercial License 1.0.0. No warranty. -->
+<meta name="description" content="Pack everything a Python app needs into one zip for a computer that never goes online. Runs in your browser. Source-available, non-commercial.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d2530;--soft:#5d6a78;--line:#ddd6c8;--accent:#12514d;--accent2:#1f8a70;
+  --warn:#a5600f;--bad:#b3261e;--good:#1d8a4a;--term:#11151a;--termink:#d9e3ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181d;--card:#1c2228;--ink:#e6ebf0;--soft:#9aa8b6;
+  --line:#2e3740;--accent:#5cc8b4;--accent2:#7fdcc0;--warn:#e2a448;--bad:#ff7a6e;--good:#6fd38f;--term:#0b0e11}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Ubuntu,sans-serif}
+header{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0}
+header .ver{color:var(--soft);font-size:.8rem}
+.wip{background:var(--warn);color:#fff;font-size:.72rem;padding:.15rem .55rem;border-radius:1rem;font-weight:600}
+.beat{margin-left:auto;font:12px monospace;color:var(--soft)}
+.beat i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);margin-right:.35rem;vertical-align:-1px;opacity:.35}
+.beat.on i{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:1}}
+main{max-width:1080px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.card h2{margin:0 0 .6rem;font-size:1rem;display:flex;align-items:center;gap:.5rem}
+.card h2 b{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--accent);color:var(--card);font-size:.85rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem}
+input[type=text]{flex:1;min-width:220px}
+textarea{width:100%;min-height:3.2rem;font:13px monospace}
+button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:.45rem .9rem;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.browser{margin-top:.6rem;border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto;display:none}
+.browser.open{display:block}
+.browser div{padding:.3rem .7rem;cursor:pointer;border-bottom:1px solid var(--line);font-size:.9rem}
+.browser div:hover{background:var(--bg)}
+.browser .py::after{content:" · py";color:var(--accent2);font-size:.75rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:500;font-size:.8rem}
+td.files{color:var(--soft);font-size:.8rem;word-break:break-all}
+.note{font-size:.78rem;color:var(--warn)}
+.hint{color:var(--soft);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+label.f{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--soft)}
+label.c{display:flex;gap:.45rem;align-items:center;font-size:.9rem}
+pre{background:var(--term);color:var(--termink);border-radius:8px;padding:.7rem .8rem;font:12.5px/1.45 monospace;
+  max-height:420px;overflow:auto;white-space:pre-wrap;margin:.6rem 0 0}
+.result{margin-top:.6rem;padding:.7rem;border-radius:8px;border:1px solid var(--good);display:none}
+.result.show{display:block}
+.result.bad{border-color:var(--bad)}
+.flow{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--soft)}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.2rem .5rem}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:1.1rem;text-align:center;background:var(--bg)}
+.drop.over{border-color:var(--accent2)}
+.drop .row{justify-content:center;margin-top:.6rem}
+.slot{margin-top:.7rem;border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg);font-size:.9rem}
+.slot.ok{border-color:var(--good)}
+.slot .row{margin-top:.5rem}
+a.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:.45rem .9rem}
+.priv{font-size:.82rem;color:var(--soft);margin:.6rem 0 0}
+footer{max-width:1080px;margin:0 auto;padding:0 1rem 2rem;font-size:.8rem;color:var(--soft)}
+.flowpic{width:100%;height:auto;border-radius:10px;display:block}
+@media (max-width:600px){td.files,th:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Airgapped Dependency</h1>
+  <span class="ver" id="ver">…</span>
+  <span class="ver" id="mode"></span>
+  <span class="wip">WORK IN PROGRESS</span>
+  <span class="beat" id="beat"><i></i><span id="beatTxt">idle</span></span>
+</header>
+<main>
+  <div class="flow"><span>🌐 this computer: scan + download</span>→<span>💾 USB stick</span>→<span>🔒 offline PC: double-click Install</span></div>
+
+  <section class="card">
+    <h2><b>1</b> Project</h2>
+    <div id="webProj" hidden>
+      <div class="drop" id="drop">
+        <b>Drop your Python project here</b> (the folder, or a .zip of it)
+        <div class="row"><button id="dirBtn" class="primary">Choose folder…</button><button id="zipBtn">Choose .zip…</button></div>
+      </div>
+      <input type="file" id="dirIn" webkitdirectory multiple hidden><input type="file" id="zipIn" accept=".zip,application/zip" hidden>
+      <p class="priv">🔒 Your files stay on this device. Only package names go out, to pypi.org (and any extra links you type).</p>
+    </div>
+    <div class="row" id="locProj" hidden>
+      <input type="text" id="proj" aria-label="Project folder" placeholder="/home/you/plc-ladder" spellcheck="false">
+      <button id="browseBtn">Browse…</button>
+      <button id="scanBtn" class="primary">Scan</button>
+    </div>
+    <div class="browser" id="browser"></div>
+    <p class="hint" id="scanInfo">Reads every .py file (without running it) and lists the packages it imports. Standard-library and the project's own modules are skipped. requirements*.txt, pyproject.toml and airgap.json are read too.</p>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b> Packages</h2>
+    <table><thead><tr><th></th><th>Package</th><th>Imported as</th><th>Where</th></tr></thead><tbody id="pk"><tr><td colspan="4" class="hint">Scan a project first, or add packages below.</td></tr></tbody></table>
+    <div class="row" style="margin-top:.6rem">
+      <input type="text" id="addPkg" aria-label="Add a package" placeholder="add a package, e.g. requests  or  pyserial==3.5">
+      <button id="addBtn">Add</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b> Target computer</h2>
+    <div class="grid2">
+      <label class="f">System<select id="target"></select></label>
+      <label class="f">Python version on it<input type="text" id="pyv" spellcheck="false"></label>
+      <label class="f" id="outBox">Save bundle in<input type="text" id="out" spellcheck="false"></label>
+    </div>
+    <div class="row" style="margin-top:.7rem;gap:1.2rem">
+      <label class="c" id="incPyBox"><input type="checkbox" id="incPy" checked> Include the Python installer</label>
+      <label class="c"><input type="checkbox" id="incApp"> Copy the project into the bundle</label>
+      <label class="c" id="zipBox"><input type="checkbox" id="zip" checked> Also make a .zip</label>
+    </div>
+    <div class="slot" id="pySlot" hidden>
+      <span id="pyTxt"></span>
+      <div class="row"><a class="btn" id="pyGet" target="_blank" rel="noopener">1. Download it</a><button id="pyPick">2. Add it here…</button></div>
+      <input type="file" id="pyIn" accept=".exe,.pkg" hidden>
+    </div>
+    <label class="f" style="margin-top:.7rem">Extra files to download into extras/ (one URL per line: a driver, a tool…)
+      <textarea id="extras" spellcheck="false" placeholder="https://example.org/driver.zip"></textarea></label>
+    <div class="row" id="exBox" style="margin-top:.5rem" hidden><button id="exPick">Add files…</button><span class="hint" id="exTxt">Many sites block a web page from downloading. If a link fails, add the file here.</span><input type="file" id="exIn" multiple hidden></div>
+    <p class="hint">Windows: Python is installed for the current user only, no admin needed. Python 3.12 needs Windows 10 or 11; for Windows 7 use 3.8.10.</p>
+  </section>
+
+  <section class="card">
+    <h2><b>4</b> Build</h2>
+    <div class="row"><button id="buildBtn" class="primary">Download + build bundle</button><button id="stopBtn" disabled>Stop</button><span class="hint" id="pipInfo"></span></div>
+    <pre id="log" tabindex="0">Nothing yet.</pre>
+    <div class="result" id="result"></div>
+  </section>
+
+  <section class="card" id="getApp" hidden>
+    <h2>Run it on your own computer</h2>
+    <img class="flowpic" src="images/flow.svg" alt="Online computer to USB stick to offline PC">
+    <p>The download is this same page plus a small Python program behind it. It fetches the Python installer by itself, and can build pure-Python packages that have no ready-made wheel.</p>
+    <div class="row"><a class="btn" href="https://github.com/The-Dorkknight/airgapped-dependency/archive/refs/heads/main.zip">Download the source (.zip)</a>
+      <a class="btn" href="https://github.com/The-Dorkknight/airgapped-dependency">See it on GitHub</a>
+      <a class="btn" href="Airgapped-Dependency-manual.pdf">Manual (PDF)</a></div>
+    <p class="hint">Unzip it, then double-click <b>Airgap-Linux.sh</b>, <b>Airgap-Windows.bat</b> or <b>Airgap-Mac.command</b>. Needs Python 3.8 or newer. No Python? Open <b>docs/index.html</b> from the unzipped folder and this browser version runs from your disk.</p>
+  </section>
+</main>
+<footer>© 2026 Matthew Armstrong · Source-available under PolyForm Noncommercial 1.0.0 · No warranty, no liability · Work in progress: the Windows installer has not been run on a real Windows PC yet.</footer>
+<script src="data.js"></script>
+<script src="airgap.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), W = globalThis.Airgap;
+let packages = [], since = 0, timer = null, web = true;
+let project = { name: "", files: [] }, pyBlob = null, extras = [], job = null, lastUrl = "";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+// ---- start: is the Python program behind this page (started by a launcher), or is it only the page?
+async function start() {
+  let i = null;
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { try { i = await api("/api/info"); } catch (e) { i = null; } }
+  web = !i;
+  $("ver").textContent = `v${i ? i.version : W.D.VERSION} · built ${i ? i.build : W.D.BUILD_DATE}`;
+  $("mode").textContent = web ? "· running in your browser" : "· running on this computer";
+  for (const t of i ? i.targets : Object.keys(W.D.TARGETS)) $("target").add(new Option(t, t));
+  $("pyv").value = i ? i.python : W.D.DEFAULT_PYTHON;
+  for (const id of ["webProj", "pySlot", "exBox", "getApp"]) $(id).hidden = !web;
+  for (const id of ["locProj", "outBox", "incPyBox", "zipBox"]) $(id).hidden = web;
+  if (web) { $("target").onchange = $("pyv").oninput = () => { pyBlob = null; pySlot(); }; pySlot(); $("buildBtn").textContent = "Download + build .zip"; return; }
+  $("out").value = i.out;
+  try { $("proj").value = localStorage.getItem("ag.project") || ""; } catch (e) { /* no storage: start fresh */ }
+  if (!$("proj").value) $("proj").value = i.start;
+  $("pipInfo").textContent = i.pip ? `pip found (Python ${i.host_python} here)` : "⚠ pip is missing here: sudo apt install python3-pip";
+  pollJob();
+}
+
+// ---- packages
+function render() {
+  if (!packages.length) { $("pk").innerHTML = '<tr><td colspan="4" class="hint">No third-party packages found.</td></tr>'; return; }
+  $("pk").innerHTML = packages.map((p, i) => `<tr>
+    <td><input type="checkbox" data-i="${i}" aria-label="Include ${esc(p.package)}" ${p.selected ? "checked" : ""} ${p.on_pypi ? "" : "disabled"}></td>
+    <td>${p.on_pypi ? `<a href="https://pypi.org/project/${encodeURIComponent(p.package.split("[")[0])}/" target="_blank" rel="noopener"><b>${esc(p.package)}</b></a>` : `<b>${esc(p.package)}</b>`}${p.spec ? " " + esc(p.spec) : ""}${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}</td>
+    <td>${esc((p.imports || []).join(", ") || p.source)}</td>
+    <td class="files">${esc((p.files || []).join(", "))}</td></tr>`).join("");
+  $("pk").querySelectorAll("input").forEach((c) => (c.onchange = () => (packages[c.dataset.i].selected = c.checked)));
+}
+function scanned(r) {
+  packages = r.packages; render();
+  $("scanInfo").textContent = `${r.name}: ${r.python_files} Python files, ${packages.filter((p) => p.selected).length} package(s) ticked.` +
+    (r.errors.length ? ` ${r.errors.length} file(s) could not be read: ${r.errors[0]}` : "") +
+    (packages.length ? " A name can be a guess from the import: tap it to check it is the right package." : "");
+}
+$("addBtn").onclick = () => {
+  const v = $("addPkg").value.trim(); if (!v) return;
+  const m = v.match(/^([A-Za-z0-9][A-Za-z0-9._-]*(?:\[[^\]]*\])?)\s*((?:[=<>!~].*)?)$/);
+  if (!m) { $("scanInfo").textContent = `⚠ "${v}" is not a package name like requests or pyserial==3.5`; return; }
+  packages.push({ package: m[1], spec: m[2].trim(), imports: [], files: [], selected: true, on_pypi: true, source: "added", note: "" });
+  $("addPkg").value = ""; render();
+};
+$("addPkg").onkeydown = (e) => { if (e.key === "Enter") $("addBtn").click(); };
+
+// ---- picking a project in the browser
+const wrap = (path, file) => ({ path, text: () => file.text(), blob: async () => file });
+async function useFiles(name, files) {
+  project = { name, files };
+  beat(true, "scanning"); $("scanInfo").textContent = "Scanning…";
+  try {
+    const r = await W.scan(name, files, (a, b) => ($("scanInfo").textContent = `Scanning… ${a} of ${b} files`));
+    scanned(r);
+    if (!r.python_files) $("scanInfo").textContent = `⚠ ${name}: no .py files in there.`;
+  } catch (e) { $("scanInfo").textContent = "⚠ " + e.message; }
+  beat(false);
+}
+async function useZip(file) {
+  try {
+    let fs = await W.readZip(file), name = file.name.replace(/\.zip$/i, "");
+    const top = new Set(fs.map((f) => f.path.split("/")[0]));
+    if (top.size === 1 && fs.every((f) => f.path.includes("/"))) { name = [...top][0]; fs = fs.map((f) => ({ ...f, path: f.path.slice(name.length + 1) })); }
+    await useFiles(name.replace(/-(main|master)$/, ""), fs);
+  } catch (e) { $("scanInfo").textContent = "⚠ " + e.message; }
+}
+$("dirBtn").onclick = () => $("dirIn").click();
+$("zipBtn").onclick = () => $("zipIn").click();
+$("dirIn").onchange = (e) => {
+  const fs = [...e.target.files]; if (!fs.length) return;
+  const rel = (f) => f.webkitRelativePath || f.name;
+  useFiles(rel(fs[0]).includes("/") ? rel(fs[0]).split("/")[0] : "project", fs.map((f) => wrap(rel(f).split("/").slice(1).join("/") || f.name, f)));
+  e.target.value = "";
+};
+$("zipIn").onchange = (e) => { if (e.target.files[0]) useZip(e.target.files[0]); e.target.value = ""; };
+async function walk(entry, path, out) {
+  if (entry.isFile) { out.push(wrap(path, await new Promise((y, n) => entry.file(y, n)))); return; }
+  const rd = entry.createReader();
+  for (;;) {
+    const list = await new Promise((y, n) => rd.readEntries(y, n));
+    if (!list.length) return;
+    for (const e of list) if (!(e.isDirectory && W.D.SKIP_DIRS.includes(e.name))) await walk(e, path ? path + "/" + e.name : e.name, out);
+  }
+}
+for (const ev of ["dragover", "dragleave", "drop"]) document.addEventListener(ev, async (e) => {
+  if (!web) return;
+  e.preventDefault(); $("drop").classList.toggle("over", ev === "dragover");
+  if (ev !== "drop") return;
+  const f = e.dataTransfer.files[0], en = e.dataTransfer.items[0] && e.dataTransfer.items[0].webkitGetAsEntry && e.dataTransfer.items[0].webkitGetAsEntry();
+  if (en && en.isDirectory) { const out = []; try { await walk(en, "", out); useFiles(en.name, out); } catch (x) { $("scanInfo").textContent = "⚠ could not read that folder"; } }
+  else if (f && /\.(exe|pkg)$/i.test(f.name)) usePy(f);
+  else if (f && /\.zip$/i.test(f.name)) useZip(f);
+  else if (f && /\.py$/i.test(f.name)) useFiles(f.name.replace(/\.py$/i, ""), [...e.dataTransfer.files].map((x) => wrap(x.name, x)));
+  else $("scanInfo").textContent = "⚠ Drop a project folder, a .zip or .py files.";
+});
+
+// ---- the Python installer (python.org does not let web pages download it, so it takes two clicks)
+function pySlot() {
+  const v = $("pyv").value.trim(), t = $("target").value, name = W.pythonFile(t, v), ok = /^3\.\d+\.\d+$/.test(v);
+  $("pySlot").hidden = !name; $("pySlot").classList.toggle("ok", !!pyBlob);
+  $("pyGet").href = ok && name ? W.pythonUrl(t, v) : "https://www.python.org/downloads/";
+  $("pyTxt").innerHTML = pyBlob ? `✅ <b>${esc(name)}</b> added (${(pyBlob.size / 1e6).toFixed(1)} MB).`
+    : ok ? `<b>Python installer</b> for the offline PC, if it has no Python: <code>${esc(name)}</code>. Python.org only allows a direct download, so it takes two taps. Skip this if Python is already on it.`
+    : "Type the full version, for example 3.12.10, to include the Python installer.";
+}
+$("pyPick").onclick = () => $("pyIn").click();
+$("pyIn").onchange = (e) => { if (e.target.files[0]) usePy(e.target.files[0]); e.target.value = ""; };
+function usePy(f) {
+  const want = W.pythonFile($("target").value, $("pyv").value.trim()), got = f.name.replace(/\s*\(\d+\)(?=\.\w+$)/, "");
+  if (got !== want) { $("pyTxt").innerHTML = `⚠ That is <b>${esc(f.name)}</b>, but this target needs <b>${esc(want)}</b>. Change the version or pick the other file.`; return; }
+  if (f.size < 5e6) { $("pyTxt").innerHTML = `⚠ <b>${esc(f.name)}</b> is only ${(f.size / 1e6).toFixed(1)} MB: the download did not finish.`; return; }
+  pyBlob = f; pySlot();
+}
+$("exPick").onclick = () => $("exIn").click();
+$("exIn").onchange = (e) => { extras.push(...e.target.files); $("exTxt").textContent = "Added: " + extras.map((f) => f.name).join(", "); e.target.value = ""; };
+
+// ---- scanning and folders with the Python program
+$("scanBtn").onclick = async () => {
+  $("scanInfo").textContent = "Scanning…";
+  try {
+    const r = await api("/api/scan", { project: $("proj").value });
+    scanned(r);
+    try { localStorage.setItem("ag.project", r.project); } catch (e) { /* not remembered, no harm */ }
+  } catch (e) { $("scanInfo").textContent = "⚠ " + e.message; }
+};
+async function browse(path) {
+  const r = await api("/api/ls?path=" + encodeURIComponent(path || $("proj").value));
+  $("proj").value = r.path;
+  $("browser").innerHTML = `<div data-p="${esc(r.parent)}">⬆ ..</div>` +
+    r.dirs.map((d) => `<div class="${d.py ? "py" : ""}" data-p="${esc(r.path + "/" + d.name)}">📁 ${esc(d.name)}</div>`).join("");
+  $("browser").querySelectorAll("div").forEach((d) => (d.onclick = () => browse(d.dataset.p)));
+}
+$("browseBtn").onclick = () => { const b = $("browser"); b.classList.toggle("open"); if (b.classList.contains("open")) browse(); };
+
+// ---- building
+function beat(on, text) { $("beat").className = "beat" + (on ? " on" : ""); $("beatTxt").textContent = on ? text : "idle"; }
+function busy(on) { $("buildBtn").disabled = on; $("stopBtn").disabled = !on; }
+$("buildBtn").onclick = async () => {
+  const pk = packages.filter((p) => p.selected).map((p) => p.package + (p.spec || "")), urls = $("extras").value.split(/\s+/).filter(Boolean);
+  if (web && !pk.length && !project.files.length) { $("log").textContent = "Pick a project in step 1, or add a package in step 2, first."; return; }
+  if (web) return buildWeb(pk, urls);
+  try {
+    await api("/api/build", { project: $("proj").value, packages: pk, target: $("target").value, python: $("pyv").value,
+      include_python: $("incPy").checked, include_app: $("incApp").checked, zip: $("zip").checked, extras: urls, out: $("out").value });
+    since = 0; $("log").textContent = ""; $("result").className = "result"; pollJob();
+  } catch (e) { $("log").textContent = "⚠ " + e.message; }
+};
+async function buildWeb(pk, extraUrls) {
+  job = new AbortController();
+  const t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1), log = $("log");
+  log.textContent = ""; $("result").className = "result"; busy(true);
+  const say = (s) => { const end = log.scrollTop + log.clientHeight > log.scrollHeight - 40; log.textContent += (log.textContent ? "\n" : "") + secs().padStart(6) + "s  " + s; if (end) log.scrollTop = 1e9; };
+  const tick = setInterval(() => beat(true, `working · ${Math.round(secs())}s`), 500);
+  beat(true, "working");
+  let r = null, error = "";
+  try {
+    r = await W.build({ name: project.name, packages: pk, target: $("target").value, python: $("pyv").value.trim(), pythonBlob: pyBlob,
+      app: $("incApp").checked ? project.files : null, extras: extras.map((f) => ({ name: f.name, blob: f })), extraUrls, say, signal: job.signal });
+  } catch (e) { error = job.signal.aborted ? "stopped" : e.message; say("! " + error); }
+  clearInterval(tick); beat(false); busy(false);
+  if (r) { if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(r.zipBlob); r.zip = r.zipName; }
+  showResult({ result: r, error });
+  if (r) $("openBtn").click();
+}
+$("stopBtn").onclick = () => (web ? job && job.abort() : api("/api/stop", {}));
+
+async function pollJob() {
+  clearTimeout(timer);
+  try {
+    const j = await api("/api/job?since=" + since);
+    if (j.lines.length) { $("log").textContent += (since ? "\n" : "") + j.lines.join("\n"); $("log").scrollTop = 1e9; }
+    if (j.count && !since && !j.lines.length) $("log").textContent = "";
+    since = j.count; busy(j.running); beat(j.running, `working · ${j.elapsed}s`);
+    if (!j.running && (j.result || j.error)) showResult(j);
+    timer = setTimeout(pollJob, j.running ? 500 : 3000);
+  } catch (e) { beat(true, "⚠ the program behind this page has stopped"); timer = setTimeout(pollJob, 3000); }
+}
+function showResult(j) {
+  const r = j.result, el = $("result");
+  if (!r) { el.className = "result show bad"; el.innerHTML = `<b>${j.error === "stopped" ? "Stopped." : "Build failed."}</b> ${esc(j.error === "stopped" ? "" : j.error)}`; return; }
+  el.className = "result show" + (r.failed.length ? " bad" : "");
+  const where = r.zip || r.bundle;
+  el.innerHTML = `<b>${r.failed.length ? "Built, with gaps" : "Bundle ready"}</b> · ${r.megabytes} MB · ${r.wheels.length} wheel(s)` +
+    (r.python_installer ? ` · ${esc(r.python_installer)}` : "") +
+    `<div class="hint" style="margin:.3rem 0">${esc(where)}</div>` +
+    (r.failed.length ? `<div class="note">Missing: ${esc(r.failed.join(", "))}</div>` : "") +
+    `<div class="hint">Copy it to a USB stick, unzip on the offline PC, double-click <b>Install</b>.</div>` +
+    (web ? `<a class="btn" id="openBtn" style="margin-top:.5rem" download="${esc(r.zipName)}" href="${lastUrl}">Save the .zip</a>`
+      : `<button id="openBtn" style="margin-top:.5rem">Open folder</button>`);
+  if (!web) $("openBtn").onclick = () => api("/api/open", { path: where });
+}
+start();
+</script>
+</body>
+</html>
